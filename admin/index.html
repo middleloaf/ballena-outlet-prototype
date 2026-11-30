@@ -47,6 +47,10 @@
     <section id="estado" class="card">
       <h2>Estado</h2>
       <div id="live" class="stats"><p class="muted">Cargando…</p></div>
+      <div class="row">
+        <button class="btn ghost" id="download-inventory" type="button">Descargar inventario publicado (CSV)</button>
+      </div>
+      <p class="muted small">Descarga una copia de lo que está visible en la web ahora mismo. Incluye precio, cantidad, categoría, fotos y flyers; sirve para revisar o guardar un respaldo.</p>
       <div id="draft"></div>
     </section>
 
@@ -108,6 +112,7 @@
         <li><strong>Deshacer.</strong> Si marcás un artículo como vendido por error, tocá <em>Deshacer</em> en el aviso o en <em>Estado → Se quitan de la web</em>; el artículo vuelve al borrador. Para revertir una publicación completa, en <em>Historial</em> restaurá la publicación anterior y publicala.</li>
       </ol>
       <p class="muted small">La web pública resume el proceso en tres pasos: compra y revisión, llegada a la tienda, y elección en tienda.</p>
+      <p class="muted small">En <em>Estado</em> también podés descargar el inventario publicado en CSV. Incluye solo los datos públicos y sirve para revisar o guardar un respaldo.</p>
 
       <h3>Qué columnas se leen del Excel</h3>
       <p>De la hoja <code>STOCK TIENDAS</code> (o la primera hoja si no hay una con “stock” en el nombre): <code>Código</code>, <code>Producto</code>, <code>Cantidad manifiesto</code>, <code>Precio etiqueta ₡</code>, <code>Conteo Tienda 1</code>, <code>Conteo Tienda 2</code>, <code>Conteo bodega</code>, <code>Total actual</code> y <code>Estado</code>. También se aceptan <code>nombre_en</code>, <code>detalle_es</code>, <code>detalle_en</code>, <code>buscar_es</code>, <code>categoria</code>, <code>condicion</code>, <code>foto</code>, <code>flyer_es</code> y <code>flyer_en</code>.</p>

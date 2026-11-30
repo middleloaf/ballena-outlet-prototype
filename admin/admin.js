@@ -80,6 +80,64 @@
     renderDraft(s.draft);
   }
 
+  // Download the published inventory as a CSV that can be opened in Excel.
+  // It uses the public inventory endpoint, so it reflects exactly what the
+  // website is serving (including the latest published version).
+  function csvCell(value) {
+    if (value === null || value === undefined) return "";
+    var s = String(value);
+    return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+
+  function downloadInventory(ev) {
+    var btn = ev.currentTarget;
+    busy(btn, true);
+    fetch("/data/inventory.json", { credentials: "same-origin", cache: "no-store" })
+      .then(function (res) {
+        if (!res.ok) throw new Error("No se pudo leer el inventario publicado.");
+        return res.json();
+      })
+      .then(function (data) {
+        var items = Array.isArray(data.items) ? data.items.slice() : [];
+        items.sort(function (a, b) { return String(a.id).localeCompare(String(b.id)); });
+        var columns = [
+          ["id", "id"],
+          ["nombre_es", "name_es"],
+          ["nombre_en", "name_en"],
+          ["categoria", "category"],
+          ["condicion", "condition"],
+          ["precio_crc", "price_crc"],
+          ["cantidad", "qty"],
+          ["detalle_es", "detail_es"],
+          ["detalle_en", "detail_en"],
+          ["buscar_es", "search_es"],
+          ["foto", "foto"],
+          ["flyer_es", "flyer_es"],
+          ["flyer_en", "flyer_en"],
+        ];
+        var lines = [columns.map(function (c) { return c[0]; }).concat("estado").join(",")];
+        items.forEach(function (it) {
+          var row = columns.map(function (c) { return csvCell(it[c[1]]); });
+          row.push("disponible");
+          lines.push(row.join(","));
+        });
+        var blob = new Blob(["\ufeff" + lines.join("\r\n") + "\r\n"], { type: "text/csv;charset=utf-8" });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        var stamp = new Date().toLocaleDateString("en-CA", { timeZone: "America/Costa_Rica" });
+        var version = data.version ? "-v" + data.version : "";
+        a.href = url;
+        a.download = "ballena-inventario-publicado" + version + "-" + stamp + ".csv";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+        toast("Inventario descargado: " + items.length + " artículos.");
+      })
+      .catch(function (e) { toast(e.message, true); })
+      .finally(function () { busy(btn, false); });
+  }
+
   function changeList(title, block, fmt, action) {
     if (!block || !block.total) return null;
     var more = block.total > block.items.length ? el("li", { class: "muted", text: "… y " + (block.total - block.items.length) + " más" }) : null;
@@ -398,6 +456,7 @@
   document.addEventListener("DOMContentLoaded", function () {
     setupImport();
     setupImages();
+    $("#download-inventory").addEventListener("click", downloadInventory);
     $("#search-form").addEventListener("submit", search);
     $("#login-form").addEventListener("submit", function (ev) {
       ev.preventDefault();
