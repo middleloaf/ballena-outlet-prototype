@@ -6,7 +6,7 @@
     "node": ">=22"
   },
   "scripts": {
-    "build": "esbuild admin/src/importer-entry.js --bundle --format=esm --minify --target=es2020 --outfile=admin/importer.bundle.js",
+    "build": "esbuild admin/src/importer-entry.js --bundle --format=esm --minify --target=es2020 --outfile=admin/importer.bundle.js && esbuild admin/src/export-entry.js --bundle --format=esm --minify --target=es2020 --outfile=admin/export.bundle.js",
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",
     "db:migrate": "wrangler d1 migrations apply ballena-inventory --remote",

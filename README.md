@@ -38,7 +38,7 @@ Then open `http://localhost:4173/index.html` (Spanish) or `http://localhost:4173
 - **Photos and flyers**: drag in images. The code comes from the filename (`BO-00071.jpg`), the image metadata, or a field per row. Photos over 1.5 MB are shrunk to 1600 px in the browser. Images for codes not yet in the inventory are kept and attach on the next import.
 - **Quick edits**: price, quantity, mark sold. These go into the draft; the next workbook upload replaces the whole inventory, so the sheet must be updated too. Marking an item as sold shows an **Undo** action in the notice, and the draft review (*Estado → Se quitan de la web*) keeps an Undo button for every removed item; undo restores the item, with its photos and details, to the draft.
 - **Publish** sends the reviewed draft id. The server refuses a draft that changed after review or was built on an older version. **History** lists every published version; *Restore* makes a draft from one.
-- **Download the published inventory**: *Estado* has a CSV export of exactly what the website is serving, including prices, quantities, categories, photos and flyers. It can be opened in Excel and kept as a backup.
+- **Download the published inventory**: *Estado* has an Excel (.xlsx) export of exactly what the website is serving, with a CSV alternative. It includes prices, quantities, categories, photos and flyers; the Excel file opens directly and can be kept as a backup.
 - The help section is the workbook/image guide from `data/source/README.md`.
 
 **Storage** (`worker/store.js`):

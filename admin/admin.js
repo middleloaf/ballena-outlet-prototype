@@ -80,19 +80,10 @@
     renderDraft(s.draft);
   }
 
-  // Download the published inventory as a CSV that can be opened in Excel.
-  // It uses the public inventory endpoint, so it reflects exactly what the
-  // website is serving (including the latest published version).
-  function csvCell(value) {
-    if (value === null || value === undefined) return "";
-    var s = String(value);
-    return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
-  }
-
-  function downloadInventory(ev) {
-    var btn = ev.currentTarget;
-    busy(btn, true);
-    fetch("/data/inventory.json", { credentials: "same-origin", cache: "no-store" })
+  // Downloads use the public inventory endpoint, so they reflect exactly what
+  // the website is serving (including the latest published version).
+  function loadPublishedInventory() {
+    return fetch("/data/inventory.json", { credentials: "same-origin", cache: "no-store" })
       .then(function (res) {
         if (!res.ok) throw new Error("No se pudo leer el inventario publicado.");
         return res.json();
@@ -100,6 +91,58 @@
       .then(function (data) {
         var items = Array.isArray(data.items) ? data.items.slice() : [];
         items.sort(function (a, b) { return String(a.id).localeCompare(String(b.id)); });
+        return { data: data, items: items };
+      });
+  }
+
+  function downloadBlob(blob, filename) {
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 5000);
+  }
+
+  function downloadName(data, ext) {
+    var stamp = new Date().toLocaleDateString("en-CA", { timeZone: "America/Costa_Rica" });
+    var version = data.version ? "-v" + data.version : "";
+    return "ballena-inventario-publicado" + version + "-" + stamp + ext;
+  }
+
+  function downloadInventoryXlsx(ev) {
+    var btn = ev.currentTarget;
+    busy(btn, true);
+    Promise.all([import("./export.bundle.js"), loadPublishedInventory()])
+      .then(function (r) {
+        var mod = r[0];
+        var data = r[1].data;
+        var items = r[1].items;
+        var bytes = mod.buildInventoryXlsx(items);
+        downloadBlob(
+          new Blob([bytes], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }),
+          downloadName(data, ".xlsx")
+        );
+        toast("Inventario descargado en Excel: " + items.length + " artículos.");
+      })
+      .catch(function (e) { toast(e.message || "No se pudo generar el Excel. Probá con CSV.", true); })
+      .finally(function () { busy(btn, false); });
+  }
+
+  function csvCell(value) {
+    if (value === null || value === undefined) return "";
+    var s = String(value);
+    return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+
+  function downloadInventoryCsv(ev) {
+    var btn = ev.currentTarget;
+    busy(btn, true);
+    loadPublishedInventory()
+      .then(function (r) {
+        var items = r.items;
         var columns = [
           ["id", "id"],
           ["nombre_es", "name_es"],
@@ -121,18 +164,11 @@
           row.push("disponible");
           lines.push(row.join(","));
         });
-        var blob = new Blob(["\ufeff" + lines.join("\r\n") + "\r\n"], { type: "text/csv;charset=utf-8" });
-        var url = URL.createObjectURL(blob);
-        var a = document.createElement("a");
-        var stamp = new Date().toLocaleDateString("en-CA", { timeZone: "America/Costa_Rica" });
-        var version = data.version ? "-v" + data.version : "";
-        a.href = url;
-        a.download = "ballena-inventario-publicado" + version + "-" + stamp + ".csv";
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
-        toast("Inventario descargado: " + items.length + " artículos.");
+        downloadBlob(
+          new Blob(["\ufeff" + lines.join("\r\n") + "\r\n"], { type: "text/csv;charset=utf-8" }),
+          downloadName(r.data, ".csv")
+        );
+        toast("Inventario descargado en CSV: " + items.length + " artículos.");
       })
       .catch(function (e) { toast(e.message, true); })
       .finally(function () { busy(btn, false); });
@@ -456,7 +492,8 @@
   document.addEventListener("DOMContentLoaded", function () {
     setupImport();
     setupImages();
-    $("#download-inventory").addEventListener("click", downloadInventory);
+    $("#download-inventory-xlsx").addEventListener("click", downloadInventoryXlsx);
+    $("#download-inventory-csv").addEventListener("click", downloadInventoryCsv);
     $("#search-form").addEventListener("submit", search);
     $("#login-form").addEventListener("submit", function (ev) {
       ev.preventDefault();
