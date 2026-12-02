@@ -1,5 +1,7 @@
 # Ballena Outlet — bilingual storefront prototype
 
+**Live site:** [ballena-outlet.elliottvarnold.workers.dev](https://ballena-outlet.elliottvarnold.workers.dev)
+
 A Spanish/English website for **Ballena Outlet**, a liquidation store in Uvita, Costa Rica that buys pallets of customer returns, overstock, and unclaimed packages from major U.S. retailers and sells the items by the piece. This is the **v4 prototype**.
 
 - **Spanish site:** `index.html` (Costa Rica flag / ES)
