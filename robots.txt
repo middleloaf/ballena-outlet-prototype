@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /admin/
+
+Sitemap: https://ballena-outlet.elliottvarnold.workers.dev/sitemap.xml

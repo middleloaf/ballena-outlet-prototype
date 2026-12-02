@@ -16,3 +16,6 @@ package.json
 package-lock.json
 admin/src
 migrations
+docs/*.pptx
+docs/*.pdf
+docs/*.odp

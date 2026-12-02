@@ -30,7 +30,8 @@ Then open `http://localhost:4173/index.html` (Spanish) or `http://localhost:4173
 - Store pickup, layaway (30% down payment, up to 1 month to pay the balance), and shipping messaging throughout; no online checkout.
 - Product groups with clearer examples, a three-step how-it-works section, store details including a “Good to know” note, and a mobile quick-action bar.
 - A live “Disponible hoy / Available today” section on both home pages: a four-item preview that links to the full catalog. The catalog pages (`inventario.html` / `inventory.html`) have the complete searchable, filterable, sortable list, rendered from `data/inventory.json` (built from a spreadsheet, see below).
-- A dismissible prototype popup in both languages that identifies the site as the v4 prototype, plus a distinct “Prototipo / Prototype” navigation button near the right edge of the header with a small margin, a detailed “About this prototype” section, and `noindex` metadata so search engines do not treat the demo as final.
+- A dismissible prototype popup in both languages that identifies the site as the v4 prototype, plus a distinct “Prototipo / Prototype” navigation button near the right edge of the header with a small margin, a detailed “About this prototype” section, and `noindex, follow` metadata so search engines do not treat the demo as final.
+- SEO scaffolding: canonical URLs, `hreflang`, Open Graph/Twitter cards, geo meta, Store/WebSite/WebPage JSON-LD, `robots.txt`, and `sitemap.xml`. Public pages stay `noindex, follow` until launch.
 
 ## Admin panel (inventory management)
 
@@ -215,6 +216,17 @@ Product names are English U.S. retail listings, but every item also carries hidd
 - `data/inventory.json` is the **sample** inventory, so a fresh clone (or a static host such as GitHub Pages) shows a working demo catalog. Production serves the last version published from `/admin/` (D1); the committed file is never used there once a version exists. Regenerate it with `node tools/import-inventory.mjs data/inventory.sample.csv --sample`.
 - `data/source/photos/`, `data/source/flyers/`, and the `.xlsx` workbook are git-ignored; a clone will not contain the originals. Keep them backed up separately, or always pass external `--photos-dir`/`--flyers-dir` paths and the workbook's path. The committed `data/inventory.json` already serves the site without any of them.
 - `fetch()` needs HTTP; opening `index.html` from the filesystem shows the empty state.
+
+## SEO and launch checklist
+
+Public pages are currently `noindex, follow`: search engines can crawl and follow links, but will not index the prototype. The SEO scaffolding is in place so the site can compete for “Ballena Outlet Uvita” and related searches once the final domain is live.
+
+- Canonical URLs, `hreflang`, Open Graph/Twitter cards, geo meta, and Store/WebSite/WebPage JSON-LD are on all four public pages.
+- `robots.txt` allows crawling, blocks `/admin/`, and points to `sitemap.xml`.
+- `sitemap.xml` lists the four public pages with ES/EN alternates.
+- All URLs currently use `https://ballena-outlet.elliottvarnold.workers.dev`. Before launch, replace that base in the canonical/hreflang/OG/JSON-LD tags, `robots.txt`, and `sitemap.xml` with the final domain.
+- At launch: remove `noindex` from the four public pages (leave the admin panel `noindex`), redeploy, then submit `sitemap.xml` in Google Search Console and Bing Webmaster Tools.
+- For brand searches, also claim/verify the Google Business Profile for “OUTLET BALLENA Uvita – Electrodomésticos y Ofertas” and add the final website URL there and on Facebook, Instagram, and TikTok. Keep the name, address, and phone identical everywhere.
 
 ## Notes
 
