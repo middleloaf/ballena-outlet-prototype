@@ -19,3 +19,4 @@ migrations
 docs/*.pptx
 docs/*.pdf
 docs/*.odp
+docs/*.odt
