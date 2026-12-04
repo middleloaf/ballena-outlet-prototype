@@ -1,8 +1,8 @@
-# Changelog — Ballena Outlet site & bot
+# Changelog — Ballena Outlet website
 
-Progress record of what was built, when, and in what order. Standalone: nothing here depends on other docs.
+Progress record of what was built on the website, when, and in what order. Standalone: nothing here depends on other docs. Scope is the site, its admin panel and its API — the Kapso bot is tracked separately.
 
-**Reconstructed:** 2026-12-02, from the repository's git history (84 commits, 2026-11-02 → 2026-12-02) and the project's thread index (5 threads).
+**Reconstructed:** 2026-12-02, from the repository's git history (84 commits, 2026-11-02 → 2026-12-02).
 
 **Caveat:** the repository has no git tags, so version boundaries below are *inferred* from commit clusters and the version labels written into the site itself (`v3`, `v4`). Each boundary cites its commits so it can be checked. Dates are commit timestamps.
 
@@ -16,7 +16,6 @@ Progress record of what was built, when, and in what order. Standalone: nothing 
 | v2 | 2026-11-13 → 11-14 | 22 | Spreadsheet-backed inventory catalog |
 | v3 | 2026-11-17 → 11-21 | 9 | Cloudflare Worker, public API, admin panel |
 | v4 | 2026-11-27 → 12-02 | 41 | Contact/visit redesign, exports, WhatsApp buy cards, SEO |
-| Bot | 2026-11-16 → 11-30 | — | Kapso WhatsApp workflow (outside this repo) |
 
 ---
 
@@ -75,24 +74,7 @@ Shipped:
 
 Resulting surface: `/api/inventory/{id}`, `/api/inventory/search`, `/api/categories`, `/api/store`, `/api/openapi.json`; D1 schema `migrations/0001_init.sql`; admin auth (PBKDF2-SHA256, HMAC session, lockout), draft/review/publish with version history, 2 MB payload cap, CAS on revision.
 
-Not present: Ganaova OS sync, Messenger bot.
-
----
-
-## Bot — Kapso WhatsApp workflow
-
-**2026-11-16 → 2026-11-30** · runs outside this repo · threads: "Connect Kapso Bot to Inventory Sheet", "Inventory API for Kapso Bot"
-
-Built in the Kapso dashboard, so it leaves no commits here. What was specified and connected:
-
-- Inbound WhatsApp message → Kapso Function node (plain JS, `async function handler(request, env)`) → Send Text. No agent node, no LLM in the request path.
-- Lookup against the public API: `/api/inventory/{id}` for codes, `/api/inventory/search?q=&category=&min_price=&max_price=&limit=&lang=` for text queries. Category is a query parameter, not a separate endpoint.
-- Reply format: `{name} ({id})`, published price in ₡ with dot thousands, published quantity, plus "confirm with the store before coming or paying".
-- Failure handling: unknown code → not found; API/network failure → "could not check the inventory right now"; never reports "out of stock" on a failed lookup.
-- Guardrails: no `otros` slug sent; empty category result treated as empty, not as an API failure; `sample: true` never shown as real stock.
-- The API side shipped in PR #1 (`43e7fae`), so the bot had a stable surface to call.
-
-Not built: Messenger bot (separate channel, later phase).
+Not present: Ganaova OS sync.
 
 ---
 
@@ -112,7 +94,7 @@ Shipped:
 - Site labeled v4 prototype (`4570667`); domain-change note (`246b2b1`); live link in README (`4d8adb8`).
 - SEO scaffolding: canonical URLs, `hreflang`, Open Graph/Twitter cards, geo meta, Store/WebSite/WebPage JSON-LD, `robots.txt`, `sitemap.xml` (`13011e4`).
 
-Not present: public launch (`noindex` still on), Ganaova sync, Messenger bot, ownership transfer.
+Not present: public launch (`noindex` still on), Ganaova sync, ownership transfer.
 
 ---
 
@@ -123,14 +105,12 @@ Not present: public launch (`noindex` still on), Ganaova sync, Messenger bot, ow
 - Worker: route gate on `/api/*`, `/admin*`, `/data/inventory.json`, `/assets/inventory/*`; admin session auth; publish invariants (CAS on rev, publish-once versions, 2 MB cap).
 - Data: D1 `ballena-inventory` (`state`, `versions`, `login_failures`, `admins`); KV `MEDIA` for photos.
 - API: read-only, no per-caller quota; unknown category returns an empty list rather than an error; `sample: true` items are repo fixtures, not real stock.
-- Bot: Kapso workflow reading the public API; deterministic JS, no LLM in the request path.
 
 ---
 
 ## Beyond v4 (planned, not built)
 
 - Ganaova OS sync into the draft with a review gate on large diffs.
-- Messenger bot (separate channel, reuses lookup logic).
 - Public launch: `noindex` removal from the four public pages only, GBP claim, Waze place.
 - Ownership transfer: repo, Cloudflare account, domain, admin accounts, secrets.
 
@@ -138,11 +118,10 @@ Not present: public launch (`noindex` still on), Ganaova sync, Messenger bot, ow
 
 ## Recorded activity
 
-Not a timesheet — this is what the repository and thread logs can prove.
+Not a timesheet — this is what the repository can prove.
 
 - **Code activity:** commit clusters span 9.5 hours across 11 days (2026-11-02 → 2026-12-02). This is hands-on-keyboard time around commits, not total project time; reading, testing and talking to the owner aren't captured.
-- **Bot threads:** 10 runs between 11-16 and 11-30, plus 50 runs on 12-02 (≈58 minutes of agent runtime). Agent runtime is not human hours.
-- **Unmeasured:** time in the Kapso dashboard, workbook clean-up, photo shoots, and owner conversations.
+- **Unmeasured:** workbook clean-up, photo shoots, and owner conversations.
 
 ---
 
